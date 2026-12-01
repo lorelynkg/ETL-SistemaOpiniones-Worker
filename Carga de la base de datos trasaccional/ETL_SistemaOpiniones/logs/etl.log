@@ -1,0 +1,2 @@
+2026-10-21 11:41:39,123 INFO Resumen ETL: {'procesados': 1700, 'insertados': 1700, 'rechazados': 0, 'duplicados': 0}; errores=0
+2026-10-21 22:38:04,407 INFO Resumen ETL: {'procesados': 1700, 'insertados': 800, 'rechazados': 0, 'duplicados': 900}; errores=0
