@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ETL.SistemaOpiniones.Worker.Configuration
+﻿namespace ETL.SistemaOpiniones.Worker.Configuration
 {
     public class ExtractionOptions
     {
@@ -13,6 +7,8 @@ namespace ETL.SistemaOpiniones.Worker.Configuration
         public CsvOptions Csv { get; set; } = new();
 
         public DatabaseOptions Database { get; set; } = new();
+
+        public DataWarehouseOptions DataWarehouse { get; set; } = new();
 
         public ApiOptions Api { get; set; } = new();
     }
@@ -29,6 +25,11 @@ namespace ETL.SistemaOpiniones.Worker.Configuration
         public string ConnectionString { get; set; } = string.Empty;
 
         public string Query { get; set; } = string.Empty;
+    }
+
+    public class DataWarehouseOptions
+    {
+        public string ConnectionString { get; set; } = string.Empty;
     }
 
     public class ApiOptions

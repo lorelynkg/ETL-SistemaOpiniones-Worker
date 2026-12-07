@@ -61,11 +61,27 @@ namespace ETL.SistemaOpiniones.Worker.Extractors
                     DateTimeStyles.None,
                     out DateTime fecha);
 
-                decimal.TryParse(
-                    Obtener("Rating"),
-                    NumberStyles.Any,
-                    CultureInfo.InvariantCulture,
-                    out decimal rating);
+                if (!decimal.TryParse(
+    Obtener("Rating"),
+    NumberStyles.Any,
+    CultureInfo.InvariantCulture,
+    out decimal rating))
+                {
+                    _logger.LogWarning(
+                        "Se rechazó una reseña con Rating inválido: {IdReview}.",
+                        Obtener("IdReview"));
+
+                    continue;
+                }
+
+                if (rating < 0 || rating > 5)
+                {
+                    _logger.LogWarning(
+                        "Se rechazó una reseña con Rating fuera del rango permitido: {IdReview}.",
+                        Obtener("IdReview"));
+
+                    continue;
+                }
 
                 var opinion = new OpinionExtraida
                 {

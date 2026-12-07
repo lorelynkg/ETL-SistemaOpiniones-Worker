@@ -2,6 +2,7 @@ using ETL.SistemaOpiniones.Worker;
 using ETL.SistemaOpiniones.Worker.Configuration;
 using ETL.SistemaOpiniones.Worker.Extractors;
 using ETL.SistemaOpiniones.Worker.Interfaces;
+using ETL.SistemaOpiniones.Worker.Services;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -9,26 +10,41 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.Configure<ExtractionOptions>(
     builder.Configuration.GetSection("Extraction"));
 
-// Extractor de encuestas CSV
+// Extractores
 builder.Services.AddTransient<IExtractor, CsvExtractor>();
-
-// Extractor de opiniones SQL Server
 builder.Services.AddTransient<IExtractor, DatabaseExtractor>();
-
-// Extractor de comentarios de redes sociales CSV
 builder.Services.AddTransient<IExtractor, SocialCommentsExtractor>();
-
-// Extractor de reseñas web CSV
 builder.Services.AddTransient<IExtractor, WebReviewsExtractor>();
 
-// API REST: se mantiene registrado para su futura conexión
+// Extractor API REST
 builder.Services.AddHttpClient<ApiExtractor>();
+
 builder.Services.AddTransient<IExtractor>(serviceProvider =>
     serviceProvider.GetRequiredService<ApiExtractor>());
+
+// Servicios ETL
+builder.Services.AddTransient<TransformationService>();
+builder.Services.AddTransient<TransactionalLoadService>();
+
+// IMPORTANTE: registrar el servicio del Data Warehouse
+builder.Services.AddTransient<DataWarehouseLoadService>();
 
 // Servicio principal
 builder.Services.AddHostedService<Worker>();
 
 var host = builder.Build();
 
-host.Run();
+// Verificar conexiones
+using (var scope = host.Services.CreateScope())
+{
+    var transactionalLoader = scope.ServiceProvider
+        .GetRequiredService<TransactionalLoadService>();
+
+    var warehouseLoader = scope.ServiceProvider
+        .GetRequiredService<DataWarehouseLoadService>();
+
+    await transactionalLoader.ProbarConexionAsync();
+    await warehouseLoader.ProbarConexionAsync();
+}
+
+await host.RunAsync();
